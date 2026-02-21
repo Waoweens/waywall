@@ -1,17 +1,20 @@
 local waywall = require("waywall")
 local helpers = require("waywall.helpers")
-local create_floating = require("floating.floating")
+local create_floating = require("waywall-floating.floating")
 local Scene = require("waywork.scene")
 local Modes = require("waywork.modes")
 local Processes = require("waywork.processes")
 local Keys = require("waywork.keys")
 
 local XDG_DATA_HOME = os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")
+local XDG_CONFIG_HOME = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
 
 -- paths
 local paths = {
 	java = "/usr/lib/jvm/java-21-openjdk/bin/java",
+	python = "/usr/bin/python3",
 	ninjabrain_bot = XDG_DATA_HOME .. "/mcsr/Ninjabrain-Bot-1.5.1.jar",
+	nowplaying = XDG_CONFIG_HOME .. "/waywall/nowplaying.py",
 	measuring_overlay = XDG_DATA_HOME .. "/mcsr/overlay_1440_30.png",
 	background_image = XDG_DATA_HOME .. "/mcsr/background.png",
 }
@@ -140,6 +143,11 @@ local ensure_ninjabrain = Processes.ensure_java_jar(
 	paths.ninjabrain_bot,
 	{ "-Dawt.useSystemAAFontSettings=on" }
 )(paths.ninjabrain_bot)
+local nowplaying = Processes.ensure_application(
+	waywall,
+	paths.python .. " " .. paths.nowplaying,
+	{}
+)("nowplaying")
 
 -- keys
 local actions = Keys.actions({
@@ -147,6 +155,8 @@ local actions = Keys.actions({
 		return mode:toggle("thin")
 	end,
 	["*-F4"] = function()
+		nowplaying()
+		floating.show()
 		return mode:toggle("tall")
 	end,
 	["*-Shift-V"] = function()
