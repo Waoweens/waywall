@@ -1,0 +1,6 @@
+[submodule "waywork"]
+	path = waywork
+	url = https://github.com/Esensats/waywork.git
+[submodule "waywall-floating"]
+	path = waywall-floating
+	url = https://github.com/Esensats/waywall-floating.git
